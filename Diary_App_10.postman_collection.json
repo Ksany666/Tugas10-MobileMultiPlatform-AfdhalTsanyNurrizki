@@ -1,0 +1,218 @@
+{
+  "info": {
+    "_postman_id": "a10b10c1-0010-4010-8010-diaryapp100001",
+    "name": "Diary App 10",
+    "description": "Collection untuk Modul Praktikum 10 - Authentication, Authorization, JWT, dan Protected CRUD API.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "tokenA", "value": "" },
+    { "key": "tokenB", "value": "" },
+    { "key": "idA", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Register A (Budi)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Budi\",\n  \"email\": \"budi@example.com\",\n  \"password\": \"Latihan123!\"\n}"
+        },
+        "url": "{{baseUrl}}/api/auth/register"
+      }
+    },
+    {
+      "name": "Login A (Budi)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.token) pm.collectionVariables.set('tokenA', json.token);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"budi@example.com\",\n  \"password\": \"Latihan123!\"\n}"
+        },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "Me (Token A - 200)",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [{ "key": "token", "value": "{{tokenA}}", "type": "string" }]
+        },
+        "method": "GET",
+        "url": "{{baseUrl}}/api/auth/me"
+      }
+    },
+    {
+      "name": "Me (No Auth - 401)",
+      "request": {
+        "auth": { "type": "noauth" },
+        "method": "GET",
+        "url": "{{baseUrl}}/api/auth/me"
+      }
+    },
+    {
+      "name": "Register B (Siti)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Siti\",\n  \"email\": \"siti@example.com\",\n  \"password\": \"Latihan456!\"\n}"
+        },
+        "url": "{{baseUrl}}/api/auth/register"
+      }
+    },
+    {
+      "name": "Login B (Siti)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.token) pm.collectionVariables.set('tokenB', json.token);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"siti@example.com\",\n  \"password\": \"Latihan456!\"\n}"
+        },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "Create Diary A",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.id) pm.collectionVariables.set('idA', String(json.id));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [{ "key": "token", "value": "{{tokenA}}", "type": "string" }]
+        },
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Belajar JWT\",\n  \"diary_date\": \"2026-12-04\",\n  \"body\": \"Catatan pribadi Budi.\",\n  \"mood\": \"😊\"\n}"
+        },
+        "url": "{{baseUrl}}/api/diaries"
+      }
+    },
+    {
+      "name": "List Diaries (Token A - 200)",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [{ "key": "token", "value": "{{tokenA}}", "type": "string" }]
+        },
+        "method": "GET",
+        "url": "{{baseUrl}}/api/diaries"
+      }
+    },
+    {
+      "name": "Get Detail Diary A (Token B - Cross Account 404)",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [{ "key": "token", "value": "{{tokenB}}", "type": "string" }]
+        },
+        "method": "GET",
+        "url": "{{baseUrl}}/api/diaries/{{idA}}"
+      }
+    },
+    {
+      "name": "Update Diary A (Token B - Cross Account 404)",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [{ "key": "token", "value": "{{tokenB}}", "type": "string" }]
+        },
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Diretas Siti\",\n  \"diary_date\": \"2026-12-04\",\n  \"body\": \"Percobaan akses lintas akun.\",\n  \"mood\": \"😈\"\n}"
+        },
+        "url": "{{baseUrl}}/api/diaries/{{idA}}"
+      }
+    },
+    {
+      "name": "Delete Diary A (Token B - Cross Account 404)",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [{ "key": "token", "value": "{{tokenB}}", "type": "string" }]
+        },
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/diaries/{{idA}}"
+      }
+    },
+    {
+      "name": "Update Diary A (Token A - 200)",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [{ "key": "token", "value": "{{tokenA}}", "type": "string" }]
+        },
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Belajar JWT - revisi\",\n  \"diary_date\": \"2026-12-04\",\n  \"body\": \"Catatan yang diperbarui.\",\n  \"mood\": \"😊\"\n}"
+        },
+        "url": "{{baseUrl}}/api/diaries/{{idA}}"
+      }
+    },
+    {
+      "name": "Delete Diary A (Token A - 200)",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [{ "key": "token", "value": "{{tokenA}}", "type": "string" }]
+        },
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/diaries/{{idA}}"
+      }
+    }
+  ]
+}
